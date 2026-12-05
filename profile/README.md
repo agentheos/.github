@@ -1,4 +1,7 @@
-# Agentheos
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/agentheos-dark.svg">
+  <img alt="Agentheos" src="./assets/agentheos-light.svg" width="360">
+</picture>
 
 Coordinate parallel AI coding agents across repos and machines.
 

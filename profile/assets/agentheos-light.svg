@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="120" viewBox="25 15 700 150">
+<g transform="translate(42 43) scale(0.95)" fill="#173F59">
+  <path d="M 18,82 L 55,18 L 68,18 L 31,82 Z"/>
+  <path d="M 39,82 L 76,18 L 89,18 L 52,82 Z"/>
+  <path d="M 60,82 L 97,18 L 110,18 L 73,82 Z"/>
+  <path d="M 101,18 L 114,18 L 151,82 L 137,82 Z"/>
+  <path d="M 112,45 L 145,45 L 152,57 L 105,57 Z"/>
+  <path d="M 101,67 L 158,67 L 167,82 L 92,82 Z"/>
+</g>
+<text x="225" y="126" font-family="Inter, Avenir Next, Arial, sans-serif"
+ font-size="66" font-weight="500" letter-spacing="1.8" fill="#0F1115">agentheos</text>
+</svg>
