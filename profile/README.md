@@ -29,12 +29,13 @@ flowchart LR
 
 ### Get it
 
-The CLI is **`agtos`**: Node 20, no dependencies. The first release is on its way. Follow this org to hear when it lands.
+The CLI is **`agtos`**: Node 22.20 or later, no dependencies. The first release is on its way. Follow this org to hear when it lands.
 
 Quick start, once it's out:
 
 ```sh
 npm install -g agentheos
+mkdir hq && cd hq
 agtos init --repo app=../app --repo api=../api
 claude   # then type /kickoff
 ```
