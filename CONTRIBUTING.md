@@ -5,7 +5,7 @@ Thank you for wanting to help. Here is what we can take today.
 ## Issues and Discussions: yes
 
 - **Found a bug?** Open an issue with the bug report form. Include `agtos --version`, your OS, Node version and harness.
-- **Have an idea or a question?** Start a Discussion on the repository, or open a feature request if you already know the change you want.
+- **Have an idea or a question?** Start a Discussion where the repository has them, otherwise open an issue. Open a feature request if you already know the change you want.
 - **Something else?** Write to hello@agentheos.dev.
 
 Every issue and Discussion is read and triaged. We work on the code in a private development repository, so you will see the outcome on your post: a label or a reply saying it is planned, fixed in a named release, or not something we will do.

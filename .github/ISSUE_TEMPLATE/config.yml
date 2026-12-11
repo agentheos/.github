@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/agentheos/.github/security/policy
     about: Please report vulnerabilities privately, not in a public issue.
   - name: Ask a question or share an idea
-    url: https://github.com/agentheos/.github/blob/main/SUPPORT.md
+    url: https://github.com/agentheos/.github/blob/HEAD/SUPPORT.md
     about: Where to ask, and how to reach the maintainers.
