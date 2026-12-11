@@ -1,0 +1,8 @@
+{
+  "config": {
+    "line-length": false,
+    // the profile README opens with an HTML picture block and badge links
+    "no-inline-html": false,
+    "first-line-heading": false
+  }
+}
