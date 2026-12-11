@@ -6,4 +6,4 @@ In short: be kind and respectful, accept that people disagree, and keep feedback
 
 ## Reporting
 
-Report behaviour that breaks this code to conduct@agentheos.dev. Every report is reviewed and kept private. We will reply, and act in proportion to what happened: from a private warning to a ban from the project's spaces, as the Covenant's enforcement guidelines describe.
+Report behaviour that breaks this code to <conduct@agentheos.dev>. Every report is reviewed and kept private. We will reply, and act in proportion to what happened: from a private warning to a ban from the project's spaces, as the Covenant's enforcement guidelines describe.
