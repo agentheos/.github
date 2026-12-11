@@ -25,7 +25,7 @@ flowchart LR
 - **Token filter.** Long, passing output is trimmed before the model reads it: 93% off a passing test run. Failures stay raw.
 - **Review scaled to risk.** The diff picks the reviewers: security, testing, TypeScript and more.
 - **Team channel.** Developers on one repo see each other's claims and get warned before they touch the same file.
-- **One setup, two harnesses.** 26 skills and 13 agents, shared by Claude Code and GitHub Copilot.
+- **One setup, two harnesses.** 21 skills and 13 agents, shared by Claude Code and GitHub Copilot.
 
 ### Get it
 
