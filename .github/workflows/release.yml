@@ -17,6 +17,8 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # the deploy key lives in this environment, which only main may deploy from
+    environment: release
     # write for the tag and release; issues for the failed-sync report
     permissions:
       contents: write
@@ -39,6 +41,12 @@ jobs:
           subject=${COMMIT_MESSAGE%%$'\n'*}
           if [[ "$subject" != "Release "* ]]; then
             echo "Not a release commit, no tag."
+            exit 0
+          fi
+          # a re-run on a commit that already has a version tag reuses it, so nothing is created twice
+          existing=$(git tag --points-at "$SHA" -l 'v*' | head -n 1)
+          if [[ -n "$existing" ]]; then
+            echo "tag=$existing" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # squash merges append " (#N)" to the PR title, so allow that suffix
@@ -64,7 +72,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
-        run: gh release create "$TAG" --generate-notes --verify-tag
+        run: gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --generate-notes --verify-tag
 
       # A second checkout with the deploy key, in its own folder: the first one keeps the token credentials.
       # Develop is protected; the deploy key is the bypass actor that may push to it.
@@ -100,5 +108,5 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh issue create \
-            --title "Release workflow failed: main could not be merged into develop" \
-            --body "The release workflow failed, most likely because main and develop conflict. Merge main into develop by hand. Nothing was forced. Run: $RUN_URL"
+            --title "Release workflow failed" \
+            --body "The release workflow failed. Likely causes: RELEASE_DEPLOY_KEY is missing or not allowed to push to develop; main and develop conflict; the tag or release step failed. Check the run, then fix it by hand. Nothing was forced. Run: $RUN_URL"

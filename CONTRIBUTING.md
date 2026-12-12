@@ -22,9 +22,9 @@ The release workflow then runs on its own, with no manual step. It tags the comm
 
 A push to `main` that is not titled `Release` gets the merge back into `develop` but no tag and no release.
 
-The workflow needs one secret, `RELEASE_DEPLOY_KEY`: a deploy key with write access, listed as a bypass actor on the `develop` ruleset. The owner sets it up.
+The workflow needs one secret, `RELEASE_DEPLOY_KEY`: a deploy key with write access, listed as a bypass actor on the `develop` ruleset. It is stored as a secret of the `release` environment, which the owner limits to the `main` branch. The owner sets it up.
 
-If the merge back fails, `main` and `develop` conflict. The workflow opens an issue and forces nothing. Fix it by merging `main` into `develop` by hand.
+If a run fails, the workflow opens an issue titled "Release workflow failed". It lists the likely causes: the deploy key is missing or not allowed to push to `develop`, `main` and `develop` conflict, or the tag or release step failed. Nothing is forced. Fix the cause by hand, for example by merging `main` into `develop`.
 
 ## Security
 
