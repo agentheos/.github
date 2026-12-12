@@ -14,18 +14,6 @@ Every issue and Discussion is read and triaged. We work on the code in a private
 
 The public repositories are published from that private repository, so a pull request opened here cannot be merged as it is. Please do not spend time on one yet. If you have a fix in mind, describe it in an issue: that is the fastest way to get it in. We will say here when we start taking pull requests.
 
-## Releases
-
-The owner squash-merges the release pull request from `develop` to `main`. Its title is `Release vYYYY.MM.DD`, with an `-N` suffix for a second release the same day.
-
-The release workflow then runs on its own, with no manual step. It tags the commit, publishes the release notes, and merges `main` back into `develop` so the next release pull request lists only new work.
-
-A push to `main` that is not titled `Release` gets the merge back into `develop` but no tag and no release.
-
-The workflow needs one secret, `RELEASE_DEPLOY_KEY`: a deploy key with write access, listed as a bypass actor on the `develop` ruleset. The owner sets it up.
-
-If the merge back fails, `main` and `develop` conflict. The workflow opens an issue and forces nothing. Fix it by merging `main` into `develop` by hand.
-
 ## Security
 
 Never report a security issue in public. Use the private form described in [SECURITY.md](SECURITY.md).
