@@ -1,0 +1,104 @@
+# Runs for this repo only, like ci.yml. Tags and publishes a release when a "Release ..." squash lands
+# on main, then merges main back into develop so the next release PR shows only new work.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One release at a time; a second push waits instead of racing the tag and the sync.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # write for the tag and release; issues for the failed-sync report
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      # Default token credentials: the tag push and the release use GITHUB_TOKEN. Full history for tags.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # A push to main whose subject does not start with "Release" skips this step and the next.
+      - name: Tag
+        id: tag
+        env:
+          # untrusted text: only ever read through the environment, never interpolated into the script
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          SHA: ${{ github.sha }}
+        run: |
+          subject=${COMMIT_MESSAGE%%$'\n'*}
+          if [[ "$subject" != "Release "* ]]; then
+            echo "Not a release commit, no tag."
+            exit 0
+          fi
+          # squash merges append " (#N)" to the PR title, so allow that suffix
+          if [[ "$subject" =~ ^Release\ (v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(-[0-9]+)?)(\ \(\#[0-9]+\))?$ ]]; then
+            tag=${BASH_REMATCH[1]}
+          else
+            tag=v$(date -u +%Y.%m.%d)
+          fi
+          base=$tag
+          n=2
+          while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do
+            tag=$base-$n
+            n=$((n + 1))
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "$tag" "$SHA"
+          git push origin "refs/tags/$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Release notes
+        if: steps.tag.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: gh release create "$TAG" --generate-notes --verify-tag
+
+      # A second checkout with the deploy key, in its own folder: the first one keeps the token credentials.
+      # Develop is protected; the deploy key is the bypass actor that may push to it.
+      - name: Check out develop
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          fetch-depth: 0
+          path: develop
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+
+      # Main's content came from develop, so this merge changes no file; it only makes main's commit an ancestor.
+      - name: Sync main into develop
+        working-directory: develop
+        env:
+          REF: ${{ steps.tag.outputs.tag || github.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          if ! git merge --no-ff origin/main -m "Sync main $REF into develop"; then
+            git merge --abort
+            echo "Merging main into develop conflicts."
+            exit 1
+          fi
+          git push origin develop
+
+      # Nothing is forced: report the failure and leave the fix to a person.
+      - name: Report failed run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create \
+            --title "Release workflow failed: main could not be merged into develop" \
+            --body "The release workflow failed, most likely because main and develop conflict. Merge main into develop by hand. Nothing was forced. Run: $RUN_URL"
