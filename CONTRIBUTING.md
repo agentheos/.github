@@ -20,6 +20,8 @@ The owner squash-merges the release pull request from `develop` to `main`. Its t
 
 The release workflow then runs on its own, with no manual step. It tags the commit, publishes the release notes, and merges `main` back into `develop` so the next release pull request lists only new work.
 
+GitHub keeps only one release run waiting. If a third push to `main` arrives while one run is active and one is waiting, the waiting run is dropped. The next run therefore tags every untagged release commit on `main` since the last tag, oldest first. The release step also makes a release for any earlier tag that has none, so a release that failed is made on the next run.
+
 A push to `main` that is not titled `Release` gets the merge back into `develop` but no tag and no release.
 
 The workflow needs one secret, `RELEASE_DEPLOY_KEY`: a deploy key with write access, listed as a bypass actor on the `develop` ruleset. It is stored as a secret of the `release` environment, which the owner limits to the `main` branch. The owner sets it up.
